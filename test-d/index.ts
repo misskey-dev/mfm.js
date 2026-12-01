@@ -1,17 +1,15 @@
 /**
  * Unit testing TypeScript types.
- * with https://github.com/SamVerschueren/tsd
+ * with https://vitest.dev/guide/testing-types
  */
 
-import { describe, test } from 'vitest';
-import { expectType } from 'tsd';
+import { describe, expectTypeOf, test } from 'vitest';
 import { NodeType, MfmUrl } from '../src';
 import * as P from '../src/internal/core';
 
 describe('#NodeType', () => {
 	test('returns node that has sprcified type', () => {
-		const x = null as unknown as NodeType<'url'>;
-		expectType<MfmUrl>(x);
+		expectTypeOf<NodeType<'url'>>().toEqualTypeOf<MfmUrl>();
 	});
 });
 
@@ -20,12 +18,12 @@ describe('parser internals', () => {
 		const first = null as unknown as P.Parser<'first'>;
 		const second = null as unknown as P.Parser<'second'>;
 		const third = null as unknown as P.Parser<'third' | 'third-second'>;
-		expectType<P.Parser<['first', 'second', 'third' | 'third-second']>>(P.seq(first, second, third));
+		expectTypeOf(P.seq(first, second, third)).toEqualTypeOf<P.Parser<['first', 'second', 'third' | 'third-second']>>();
 	});
 	test('alt', () => {
 		const first = null as unknown as P.Parser<'first'>;
 		const second = null as unknown as P.Parser<'second'>;
 		const third = null as unknown as P.Parser<'third' | 'third-second'>;
-		expectType<P.Parser<'first' | 'second' | 'third' | 'third-second'>>(P.alt([first, second, third]));
+		expectTypeOf(P.alt([first, second, third])).toEqualTypeOf<P.Parser<'first' | 'second' | 'third' | 'third-second'>>();
 	});
 });
