@@ -32,17 +32,17 @@
   "author": "Marihachi",
   "license": "MIT",
   "devDependencies": {
-    "@microsoft/api-extractor": "7.59.4",
-    "@misskey-dev/oxlint-fmt-config": "0.1.1",
-    "@stylistic/eslint-plugin": "5.10.0",
-    "@types/node": "26.6.5",
-    "@vitest/coverage-v8": "5.0.5",
-    "oxlint": "1.88.0",
-    "oxlint-tsgolint": "7.0.2004",
+    "@microsoft/api-extractor": "7.60.2",
+    "@misskey-dev/oxlint-fmt-config": "0.2.0",
+    "@stylistic/eslint-plugin": "6.0.1",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "tsd": "0.33.0",
-    "tsdown": "0.23.4",
+    "tsdown": "0.23.7",
     "typescript": "7.0.2",
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@misskey-dev/emoji-data": "17.0.3"
