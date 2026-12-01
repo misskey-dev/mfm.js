@@ -1,4 +1,4 @@
-import { emojiRegex, mayStartEmojiAt } from '@misskey-dev/emoji-data';
+import { emojiRegex, mayStartEmojiAt } from '@misskey-dev/emoji-data/regex';
 
 import * as M from '..';
 import * as P from './core';
