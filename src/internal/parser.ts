@@ -1,4 +1,4 @@
-import { emojiRegex } from '@misskey-dev/emoji-data';
+import { emojiRegex, mayStartEmojiAt } from '@misskey-dev/emoji-data';
 
 import * as M from '..';
 import * as P from './core';
@@ -478,9 +478,16 @@ export const language = P.createLanguage<TypeTable>({
 
 	unicodeEmoji: () => {
 		const emoji = RegExp(emojiRegex.source);
-		return P.regexp(emoji).map(content => {
+		const parser = P.regexp(emoji).map(content => {
 			// 異体字セレクタ(U+FE0F)の場合は文字として返す
 			return content === '\uFE0F' ? content : M.UNI_EMOJI(content);
+		});
+		// 絵文字が始まり得ない位置では正規表現を実行しない
+		return new P.Parser((input, index, state) => {
+			if (!mayStartEmojiAt(input, index)) {
+				return P.failure();
+			}
+			return parser.handler(input, index, state);
 		});
 	},
 

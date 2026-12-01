@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@misskey-dev/emoji-data':
-        specifier: 17.0.3
-        version: 17.0.3
+        specifier: 17.1.0
+        version: 17.1.0
     devDependencies:
       '@microsoft/api-extractor':
         specifier: 7.60.2
@@ -328,8 +328,8 @@ packages:
   '@microsoft/tsdoc@0.17.1':
     resolution: {integrity: sha512-VHyYyyoH63jFoO3shpw9Zfijk5v/9p/VrClW35z0/q6ooK7sSmxpzOkS4iZPxs3vO4XtBW4H38HRAKkAMIK7DA==}
 
-  '@misskey-dev/emoji-data@17.0.3':
-    resolution: {integrity: sha512-RmW0C2A1Zxn7DTYVCOhMDyCyyXYJLBc5GIEuhcufaqF0Gxw9+gIwaitCI3OUWnR928XnDwvvaizhJSjvIEF+2Q==}
+  '@misskey-dev/emoji-data@17.1.0':
+    resolution: {integrity: sha512-RgWCrO8ajpY3mdi1DzF2lLIgcjzCrJ8py6BEA4260be6vhf/OFWBwZhMaZGtJoZ+yKUOtby61JAYRFAqtPYsbw==}
 
   '@misskey-dev/oxlint-fmt-config@0.2.0':
     resolution: {integrity: sha512-4DOMAR7sDylGcgdw2D8Trq2MgBA9ikAggwlK9rp0pLGLIlUc03yLHoP97y4BSdUujfFg9Ff90KRMrkJEYfEwFA==}
@@ -2126,7 +2126,7 @@ snapshots:
 
   '@microsoft/tsdoc@0.17.1': {}
 
-  '@misskey-dev/emoji-data@17.0.3': {}
+  '@misskey-dev/emoji-data@17.1.0': {}
 
   '@misskey-dev/oxlint-fmt-config@0.2.0(@stylistic/eslint-plugin@6.0.1(eslint@10.16.0(supports-color@8.1.1))(oxlint@1.96.0(oxlint-tsgolint@7.0.2009)))(oxlint-tsgolint@7.0.2009)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))':
     dependencies:
