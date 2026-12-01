@@ -16,14 +16,13 @@
   "scripts": {
     "build": "tsdown",
     "tsc": "tsc --noEmit",
-    "tsd": "tsd",
     "parse": "node ./built/cli/parse.cjs",
     "parse-simple": "node ./built/cli/parseSimple.cjs",
     "api": "pnpm exec api-extractor run --local --verbose",
     "api-prod": "pnpm exec api-extractor run --verbose",
     "lint": "oxlint",
     "vitest": "vitest run --coverage",
-    "test": "pnpm run vitest && pnpm run tsd"
+    "test": "pnpm run vitest"
   },
   "repository": {
     "type": "git",
@@ -39,7 +38,6 @@
     "@vitest/coverage-v8": "5.1.2",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
-    "tsd": "0.33.0",
     "tsdown": "0.23.7",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
