@@ -12,6 +12,56 @@ const space = P.regexp(/[\u0020\u3000\t]/);
 const alphaAndNum = P.regexp(/[a-z0-9]/i);
 const newLine = P.newline;
 
+const enum Ascii {
+	// starts or closes a syntax
+	Special = 0,
+	// plain text in any context
+	Plain = 1,
+	// plain text unless a keycap follows
+	Digit = 2,
+	// plain text unless followed by `t` (`http`)
+	H = 3,
+	// plain text unless followed by `[`
+	Question = 4,
+}
+
+const asciiKinds = new Uint8Array(0x80).fill(Ascii.Plain);
+for (const c of '<*_`\\~$@#:[]\r\n') {
+	asciiKinds[c.charCodeAt(0)] = Ascii.Special;
+}
+for (const c of '0123456789') {
+	asciiKinds[c.charCodeAt(0)] = Ascii.Digit;
+}
+asciiKinds[0x68] = Ascii.H;
+asciiKinds[0x3f] = Ascii.Question;
+
+/**
+ * Returns the end of the run of plain text starting at `index`.
+ * A code unit is plain text in any context if it neither starts nor closes any syntax, and it cannot start an emoji.
+ * Newlines are excluded since block syntax can start right after them.
+ */
+function plainTextEnd(input: string, index: number): number {
+	let end = index;
+	for (; end < input.length; end++) {
+		const code = input.charCodeAt(end);
+		if (code >= 0x80) {
+			if (mayStartEmojiAt(input, end)) break;
+			continue;
+		}
+		const kind = asciiKinds[code];
+		if (kind === Ascii.Plain) continue;
+		if (kind === Ascii.Special) break;
+		const next = input.charCodeAt(end + 1);
+		if (kind === Ascii.Digit) {
+			// An ASCII digit can only start an emoji as the base of a keycap.
+			if (next === 0xfe0f || next === 0x20e3) break;
+		} else if (next === (kind === Ascii.H ? 0x74 : 0x5b)) {
+			break;
+		}
+	}
+	return end;
+}
+
 function seqOrText<Parsers extends P.Parser<unknown>[]>(...parsers: Parsers): P.Parser<SeqParseResult<Parsers> | string> {
 	return new P.Parser<SeqParseResult<Parsers> | string>((input, index, state) => {
 		// TODO: typesafe implementation
@@ -677,10 +727,33 @@ export const language = P.createLanguage<TypeTable>({
 			),
 			hashTagChar,
 		]));
+		// same as `innerItem` at the top level: a run of `hashTagChar` is consumed at once since the other items cannot start with it
+		const hashTagChars = new P.Parser<string>((input, index, _state) => {
+			let end = index;
+			while (end < input.length && !hashTagStops.includes(input.charAt(end))) {
+				end++;
+			}
+			return (end === index) ? P.failure() : P.success(end, input.slice(index, end));
+		});
+		const topItem: P.Parser<unknown> = P.alt([
+			P.seq(
+				P.str('('), nest(innerItem, hashTagChar).many(0), P.str(')'),
+			),
+			P.seq(
+				P.str('['), nest(innerItem, hashTagChar).many(0), P.str(']'),
+			),
+			P.seq(
+				P.str('「'), nest(innerItem, hashTagChar).many(0), P.str('」'),
+			),
+			P.seq(
+				P.str('（'), nest(innerItem, hashTagChar).many(0), P.str('）'),
+			),
+			hashTagChars,
+		]);
 		const parser = P.seq( 
 			notLinkLabel,
 			mark,
-			innerItem.many(1).text(),
+			topItem.many(1).text(),
 		).select(2);
 		return new P.Parser((input, index, state) => {
 			const result = parser.handler(input, index, state);
@@ -762,10 +835,21 @@ export const language = P.createLanguage<TypeTable>({
 			),
 			urlChar,
 		]));
+		// same as `innerItem` at the top level: a run of `urlChar` is consumed at once since the other items cannot start with it
+		const urlChars = P.regexp(/[.,a-z0-9_/:%#@$&?!~=+-]+/i);
+		const topItem: P.Parser<unknown> = P.alt([
+			P.seq(
+				P.str('('), nest(innerItem, urlChar).many(0), P.str(')'),
+			),
+			P.seq(
+				P.str('['), nest(innerItem, urlChar).many(0), P.str(']'),
+			),
+			urlChars,
+		]);
 		const parser = P.seq(
 			notLinkLabel,
 			P.regexp(/https?:\/\//),
-			innerItem.many(1).text(),
+			topItem.many(1).text(),
 		);
 		return new P.Parser<M.MfmUrl | string>((input, index, state) => {
 			let result;
@@ -855,5 +939,13 @@ export const language = P.createLanguage<TypeTable>({
 		});
 	},
 
-	text: () => P.char,
+	// Every other syntax has already failed at `index`, so the char there is text.
+	// The following plain text code units cannot start or close any syntax either, so they are consumed at once.
+	text: () => new P.Parser((input, index, _state) => {
+		if (index >= input.length) {
+			return P.failure();
+		}
+		const end = P.isNewLineCode(input.charCodeAt(index)) ? index + 1 : plainTextEnd(input, index + 1);
+		return P.success(end, input.slice(index, end));
+	}),
 });

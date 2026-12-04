@@ -3,7 +3,7 @@ import assert from 'assert';
 import * as P from '../src/internal/core';
 import { language } from '../src/internal/parser';
 import { mergeText } from '../src/internal/util';
-import { TEXT, BOLD, ITALIC } from '../src/index';
+import { TEXT, BOLD, ITALIC, UNI_EMOJI, parse, parseSimple } from '../src/index';
 
 function createState() {
 	return { nestLimit: 20, depth: 0 };
@@ -173,6 +173,20 @@ describe('except', () => {
 		const parser = P.except(P.char, P.str('b'));
 		assert.deepStrictEqual(parser.handler('ab', 0, createState()), P.success(1, 'a'));
 		assert.deepStrictEqual(parser.handler('ab', 1, createState()), P.failure());
+	});
+});
+
+describe('plain text runs', () => {
+	test.each(['1⃣', '1️⃣', '#️⃣', '*️⃣', '☺️', '👁️‍🗨️'])('stops before %s', (emoji) => {
+		const input = `12あ${emoji}後`;
+		assert.deepStrictEqual(language.text.handler(input, 0, createState()), P.success(3, '12あ'));
+		const expected = [TEXT('12あ'), UNI_EMOJI(emoji), TEXT('後')];
+		assert.deepStrictEqual(parse(input), expected);
+		assert.deepStrictEqual(parseSimple(input), expected);
+	});
+
+	test('fails at the end of the input', () => {
+		assert.deepStrictEqual(language.text.handler('text', 4, createState()), P.failure());
 	});
 });
 
