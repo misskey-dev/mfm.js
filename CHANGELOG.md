@@ -10,9 +10,12 @@
 ### Bugfixes
 
 -->
-## 0.x.x (unreleased)
+## 0.29.0
 ### Improvements
 - Improve parsing performance
+
+### Bugfixes
+- Fix "eye in speech bubble" emoji not recognized
 
 ## 0.28.0
 ### Improvements
