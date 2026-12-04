@@ -75,6 +75,12 @@ describe('FullParser', () => {
 	});
 
 	describe('quote', () => {
+		test('行頭以外では引用ブロックとして解釈しない', () => {
+			const input = '**abc**> def';
+			const output = [BOLD([TEXT('abc')]), TEXT('> def')];
+			assert.deepStrictEqual(mfm.parse(input), output);
+		});
+
 		test('1行の引用ブロックを使用できる', () => {
 			const input = '> abc';
 			const output = [
