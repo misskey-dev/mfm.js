@@ -36,6 +36,13 @@ after`;
 			assert.strictEqual(mfm.toString(mfm.parse(input)), '> abc\n> \n> 123');
 		});
 
+		test('consecutive quotes are separated by a blank line', () => {
+			assert.strictEqual(mfm.toString([
+				QUOTE([TEXT('a')]),
+				QUOTE([TEXT('b')]),
+			]), '> a\n\n> b');
+		});
+
 
 		test('search', () => {
 			const input = 'MFM 書き方 123 Search';
