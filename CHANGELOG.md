@@ -10,6 +10,10 @@
 ### Bugfixes
 
 -->
+## 0.x.x (unreleased)
+### Bugfixes
+- Fix consecutive quote nodes being stringified without a blank line separator, which merged them into a single quote when re-parsed
+
 ## 0.29.0
 ### Improvements
 - Improve parsing performance

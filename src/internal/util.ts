@@ -131,6 +131,7 @@ enum StringifyState {
 export function stringifyTree(nodes: MfmNode[]): string {
 	const dest: MfmNode[] = [];
 	let state: StringifyState = StringifyState.none;
+	let prev: MfmNode | null = null;
 
 	for (const node of nodes) {
 		// 文脈に合わせて改行を追加する。
@@ -155,9 +156,15 @@ export function stringifyTree(nodes: MfmNode[]): string {
 		}
 		if (pushLf) {
 			dest.push(TEXT('\n'));
+			// 連続するquoteは空行で区切らないと、再パース時に1つのquoteに
+			// まとめられてしまう。
+			if (prev?.type === 'quote' && node.type === 'quote') {
+				dest.push(TEXT('\n'));
+			}
 		}
 
 		dest.push(node);
+		prev = node;
 	}
 
 	return dest.map(n => stringifyNode(n)).join('');
