@@ -10,6 +10,10 @@
 ### Bugfixes
 
 -->
+## 0.x.x (unreleased)
+### Bugfixes
+- `plain` ノードを文字列化した際に開始・終了タグの内側へ改行が追加される問題を修正
+
 ## 0.29.0
 ### Improvements
 - Improve parsing performance

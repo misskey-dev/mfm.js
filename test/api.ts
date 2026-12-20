@@ -150,12 +150,17 @@ after`;
 
 		test('plain', () => {
 			const input = 'a\n<plain>\nHello\nworld\n</plain>\nb';
-			assert.strictEqual(mfm.toString(mfm.parse(input)), 'a\n<plain>\nHello\nworld\n</plain>\nb');
+			assert.strictEqual(mfm.toString(mfm.parse(input)), 'a\n<plain>Hello\nworld</plain>\nb');
 		});
 
 		test('1 line plain', () => {
 			const input = 'a\n<plain>Hello</plain>\nb';
-			assert.strictEqual(mfm.toString(mfm.parse(input)), 'a\n<plain>\nHello\n</plain>\nb');
+			assert.strictEqual(mfm.toString(mfm.parse(input)), input);
+		});
+
+		test('inline plain', () => {
+			const input = 'a<plain>Hello</plain>b';
+			assert.strictEqual(mfm.toString(mfm.parse(input)), input);
 		});
 
 		test('preserve url brackets', () => {
