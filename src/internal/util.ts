@@ -113,7 +113,10 @@ export function stringifyNode(node: MfmNode): string {
 			return `$[${ node.props.name }${ args } ${ stringifyTree(node.children) }]`;
 		}
 		case 'plain': {
-			return `<plain>${ stringifyTree(node.children) }</plain>`;
+			const inner = stringifyTree(node.children);
+			const lead = inner.startsWith('\n') ? '\n' : '';
+			const trail = inner.endsWith('\n') ? '\n' : '';
+			return `<plain>${ lead }${ inner }${ trail }</plain>`;
 		}
 		case 'text': {
 			return node.props.text;

@@ -163,6 +163,12 @@ after`;
 			assert.strictEqual(mfm.toString(mfm.parse(input)), input);
 		});
 
+		test('plain with edge newlines round-trips', () => {
+			for (const input of ['<plain>\n\n\n</plain>', '<plain>a\n\n</plain>', '<plain>\n\na</plain>']) {
+				assert.strictEqual(mfm.toString(mfm.parse(input)), input);
+			}
+		});
+
 		test('preserve url brackets', () => {
 			const input1 = 'https://github.com/syuilo/ai';
 			assert.strictEqual(mfm.toString(mfm.parse(input1)), input1);
