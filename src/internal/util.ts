@@ -40,7 +40,7 @@ export function mergeText<T extends MfmNode>(nodes: ArrayRecursive<((T extends M
 	return dest;
 }
 
-export function stringifyNode(node: MfmNode): string {
+export function stringifyNode(node: MfmNode, padPlain = false): string {
 	switch (node.type) {
 		// block
 		case 'quote': {
@@ -114,8 +114,8 @@ export function stringifyNode(node: MfmNode): string {
 		}
 		case 'plain': {
 			const inner = stringifyTree(node.children);
-			const lead = inner.startsWith('\n') ? '\n' : '';
-			const trail = inner.endsWith('\n') ? '\n' : '';
+			const lead = padPlain || inner.startsWith('\n') ? '\n' : inner.startsWith('\r\n') ? '\r\n' : inner.startsWith('\r') ? '\r' : '';
+			const trail = inner.endsWith('\r\n') ? '\r\n' : inner.endsWith('\n') ? '\n' : inner.endsWith('\r') ? '\r' : '';
 			return `<plain>${ lead }${ inner }${ trail }</plain>`;
 		}
 		case 'text': {
@@ -163,7 +163,17 @@ export function stringifyTree(nodes: MfmNode[]): string {
 		dest.push(node);
 	}
 
-	return dest.map(n => stringifyNode(n)).join('');
+	const parts = dest.map(n => stringifyNode(n));
+	for (let i = 0; i < dest.length; i++) {
+		if (dest[i].type !== 'plain') continue;
+		// A compact plain node on a line ending in a search button would be
+		// reparsed as a search node, so keep the newline padding there.
+		const restOfLine = parts.slice(i + 1).join('').split(/\r\n|\r|\n/)[0];
+		if (/\s(?:検索|search|\[(?:検索|search)\])\s*$/i.test(restOfLine)) {
+			parts[i] = stringifyNode(dest[i], true);
+		}
+	}
+	return parts.join('');
 }
 
 export function inspectOne(node: MfmNode, action: (node: MfmNode) => void): void {

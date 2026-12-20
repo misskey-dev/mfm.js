@@ -164,9 +164,14 @@ after`;
 		});
 
 		test('plain with edge newlines round-trips', () => {
-			for (const input of ['<plain>\n\n\n</plain>', '<plain>a\n\n</plain>', '<plain>\n\na</plain>']) {
+			for (const input of ['<plain>\n\n\n</plain>', '<plain>a\n\n</plain>', '<plain>\n\na</plain>', '<plain>\r\n\r\nhello</plain>', '<plain>a\r\r</plain>']) {
 				assert.strictEqual(mfm.toString(mfm.parse(input)), input);
 			}
+		});
+
+		test('plain before a search button round-trips', () => {
+			const input = 'a <plain>\nhello\n</plain> search';
+			assert.deepStrictEqual(mfm.parse(mfm.toString(mfm.parse(input))), mfm.parse(input));
 		});
 
 		test('preserve url brackets', () => {
